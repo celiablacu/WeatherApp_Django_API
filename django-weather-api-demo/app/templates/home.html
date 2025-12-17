@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Dashboard</title>
+</head>
+<body>
+    <h1>Weather Dashboard</h1>
+
+    {% if error %}
+    <p style="color:red">{{ error }}</p>
+    {% endif %}
+
+    <!-- Add City Form -->
+    <h2>Add New City</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="city" placeholder="City name" required>
+        <button type="submit" name="add_city">Add City</button>
+    </form>
+
+    <!-- List Cities -->
+    <h2>Added Cities</h2>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>City</th>
+            <th>Temperature (°C)</th>
+            <th>Humidity (%)</th>
+            <th>Description</th>
+            <th>Icon</th>
+            <th>Action</th>
+        </tr>
+        {% for w in cities %}
+        <tr>
+            <td>{{ w.city }}</td>
+            <td>{{ w.temperature }}</td>
+            <td>{{ w.humidity }}</td>
+            <td>{{ w.description }}</td>
+            <td>
+                {% if w.icon_url %}
+                    <img src="{{ w.icon_url }}" alt="{{ w.description }}" width="50">
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                <form method="post" style="display:inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="city_id" value="{{ w.id }}">
+                    <button type="submit" name="delete_city">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No cities added yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
